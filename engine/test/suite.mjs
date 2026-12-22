@@ -497,6 +497,16 @@ export const SUITE = [
   // by DECLARATION and not by reachability. Lives in `tools/` and is reached through `sub`, like the
   // determinism audit. ~25s, all of it the sweep.
   { h: 'cell-census', sub: 'tools', light: false, why: 'sweeps every legal application to classify its end against the lattice' },
+  // PHASE 0 OF THE FSM-AS-AUTHORITY PLAN. The finite state space is DECLARED, not discovered: a
+  // formation state is a labelled symmetric board on a declared spot set (mirror-opposite dancers on
+  // antipodal spots facing opposite), and the census REPRODUCES the construction's counts by
+  // enumeration - the 2x4 family's 196,608 (2 spot sets x 384 labellings x 256 facings) and the
+  // squared-set family's 98,304 with its 4 rotated HOME states - then classifies the corpus's named
+  // formations and the engine's declared/state lattices against them. MEASURED at the first run: 41
+  // distinct symmetric-capable 8-spot sets in the corpus (4,030,464 states if all were families),
+  // and only 39 of the 219 eight-dancer names on the article's two 2x4/squared-set spot sets.
+  // ~2s: the enumeration plus two corpus parses; not in `light` because of the enumeration.
+  { h: 'formation-lattice-census', sub: 'tools', light: false, why: 'enumerates the symmetric-state families (196,608 + 98,304 boards) and classifies the corpus against them' },
   // THE APPLY FAULTS, PINNED. Every (formation, call) application whose END board already has two dancers
   // on one spot - which no animation can repair - with the split that says whose fault each is. It was a
   // bare survey before this and the count went 22 -> 50 with no gate noticing. ~40s, all of it the sweep.

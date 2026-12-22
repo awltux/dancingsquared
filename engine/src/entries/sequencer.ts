@@ -32,4 +32,5 @@ export { matchFormations, matchFormationsAll } from '../sequencer/match.js';
 export type { FormationMatch, Matchable } from '../sequencer/match.js';
 export { normalizeSelection, resolveReading, selectionGroup, splitSelection, GROUP_NAMES, SINGLES_GROUP_NAMES, COUPLES_GROUP_NAMES, SUBSET_GROUP_NAMES, COMBINED_GROUP_NAMES } from '../sequencer/selection.js';
 export { canonicalName, FORMATION_SYNONYMS, CALL_SYNONYMS, STANDARD_FINISHES, SAME_BOARD_TOL, SIGNATURE_DIVISOR, UNKNOWN_COUPLE, DEFAULT_MATCH_MAX, SEARCH_MATCH_MAX } from '../sequencer/constants.js';
-export { assignHomeIdentity, identifyByAssignment, spotKey } from '../sequencer/identity.js';
+export { assignHomeIdentity, identifyByAssignment, spotKey, HOME_DANCERS } from '../sequencer/identity.js';
+export type { HomeDancer } from '../sequencer/identity.js';

@@ -34,7 +34,8 @@ export type { HeadingMode } from './core.js';
 // Sequencer / FASR.
 export { Sequencer } from './sequencer/sequencer.js';
 export type { SequenceStop } from './sequencer/sequence.js';
-export { assignHomeIdentity, identifyByAssignment, spotKey } from './sequencer/identity.js';
+export { assignHomeIdentity, identifyByAssignment, spotKey, HOME_DANCERS } from './sequencer/identity.js';
+export type { HomeDancer } from './sequencer/identity.js';
 // The CURRENT partner relation, which is NOT the home couple on `SeqDancer.couple`. See `couples.ts`
 // for why the two notions are separate and which consumers want which.
 export {

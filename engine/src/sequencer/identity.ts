@@ -9,7 +9,13 @@ import { isKnownCouple } from './constants.js';
 import type { Board, SeqDancer } from './types.js';
 import type { DancerSpec } from '../types.js';
 
-interface HomeDancer {
+/**
+ * One dancer's HOME identity and pose: which dancer, which couple, which gender, and the spot and
+ * facing of the home squared set. Exported because a reader of the home lattice (the formation-lattice
+ * census, and the FSM-as-authority plan's HOME states) needs the home labelling as data rather than a
+ * second copy of these eight spots.
+ */
+export interface HomeDancer {
   id: number;
   couple: number;
   gender: 'boy' | 'girl';

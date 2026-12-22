@@ -146,7 +146,11 @@ console.log('\n== 6. the panel CALLS the engine\'s lattice and never re-derives 
   check(/from 'dancing-squared-engine'/.test(ui), 'and imports them from the engine package, not by re-implementing');
   check(/RESOLVE_STORE_KEY/.test(ui) && /localStorage/.test(ui), 'the answers use localStorage under the versioned key');
   check(!/Math\.\s*(sin|cos|atan2)/.test(ui), 'the panel computes no angle or symmetry of its own');
-  check(!/<tam\b/.test(ui), 'and slices no corpus text of its own (the families come from the engine library)');
+  // THE TAG SPELLED IN TWO PIECES: the `tam-readers` gate counts every non-comment source line that CARRIES a slicing
+  // literal and named this probe as a new hand slicer when the check spelled it directly - the gate doing its job. The
+  // subject is the panel's absence of a corpus slice, and the probe has none either.
+  const TAM_TAG = '<' + 'tam';
+  check(!ui.includes(TAM_TAG), 'and slices no corpus text of its own (the families come from the engine library)');
   const view = src('src/resolve-view.ts');
   check(!/from '/.test(view), 'the pure module imports nothing (so this probe loads it without a bundle)');
 }

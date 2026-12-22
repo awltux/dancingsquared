@@ -12,6 +12,7 @@ import { Player } from './player';
 import { CallBrowser } from './browser';
 import { initSequencer } from './sequencer-ui';
 import { initEditor } from './editor-ui';
+import { initResolve } from './resolve-ui';
 import { initHudChrome } from './hud-chrome';
 import { renderFsmHtml, mergeFsmTables, type FsmEdgeData } from './fsm-view';
 import { el } from './dom';
@@ -262,6 +263,10 @@ const fsmPanel = el<HTMLDivElement>('fsmPanel');
 const fsmFrame = el<HTMLIFrameElement>('fsmFrame');
 const fsmTitle = el<HTMLSpanElement>('fsmTitle');
 const fsmLevel = el<HTMLSelectElement>('fsmLevel');
+// THE RESOLVE PANEL: the lattice's suggestions and resolve search. Its controller is built here (the constructor only
+// wires controls - the level's Sequencer and families are built on the first visit to the mode).
+const resolvePanel = el<HTMLDivElement>('resolvePanel');
+const resolveUi = initResolve();
 
 // THE ASSETS ARE PER LEVEL, AND ONE IS PICKED BY NAME. This used to take `Object.values(fsmAssets)[0]` - the
 // first key the bundler happened to emit - which is not a choice anybody made, and which silently draws the
@@ -367,10 +372,12 @@ function applyMode() {
   const seq = mode === 'sequence';
   const ed = mode === 'editor';
   const fsm = mode === 'fsm';
+  const rsv = mode === 'resolve';
   browseControls.hidden = !browse;
   seqPanel.hidden = !seq;
   editorPanel.hidden = !ed;
   fsmPanel.hidden = !fsm;
+  resolvePanel.hidden = !rsv;
   // THE PANEL'S OWN BOX CARRIES THE SEQUENCER'S LAYOUT, and the figure mode's edge. `#hud.seq` is what makes
   // the panel a NON-scrolling flex column so the timeline is the only thing that scrolls - see `style.css`.
   // It mirrors the editor's `ed-instance`/`ed-clone` classes, which `EditorController` sets on the same
@@ -387,6 +394,7 @@ function applyMode() {
   editorUi.setActive(ed && !fsm);
   seqUi.setActive(seq && !fsm);
   if (fsm) showFsm();
+  if (rsv) resolveUi.show();
 }
 modeSelect.addEventListener('change', applyMode);
 applyMode();

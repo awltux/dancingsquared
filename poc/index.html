@@ -51,6 +51,7 @@
             <option value="sequence">Sequencer</option>
             <option value="editor">Call editor</option>
             <option value="fsm">FSM view</option>
+            <option value="resolve">Resolve</option>
           </select>
         </div>
         <div id="browseControls">
@@ -486,6 +487,25 @@
         <span id="fsmTitle" class="part"></span>
       </div>
       <iframe id="fsmFrame" title="FSM visual"></iframe>
+    </div>
+    <!-- THE RESOLVE PANEL: suggest the legal calls from a formation state, ask about an end that is not a declared
+         formation, and search for a path of calls back to a HOME square. Every rule is the engine's lattice (lattice.ts
+         and lattice-graph.ts); the answers are the user's and are kept in this browser. -->
+    <div id="resolvePanel" hidden>
+      <div class="row">
+        <label for="resolveLevel" title="Which level's calls to use: the declared families and the suggested calls are that level's own.">Level</label>
+        <select id="resolveLevel" title="The call set to resolve with. Changing it rebuilds the lattice for that level."></select>
+        <label for="resolveStart" title="Where to start: a HOME square in any of its four rotations, or a declared formation one suggested call from home already reached.">From</label>
+        <select id="resolveStart" class="wide" title="The starting formation state: a HOME square (any rotation, partners rotated with it) or a declared state one call from home."></select>
+      </div>
+      <div class="row">
+        <button id="resolveSuggest" title="List the legal calls from the current state, each with the end it reaches. Declared ends come first, then new families (the app asks whether the end formation is valid), then ends that are not formation states, then the ones already refused. Nothing moves until you press Take on a declared one.">Suggest calls</button>
+        <button id="resolvePath" title="Search for a path of up to 3 calls from the current state to the nearest HOME square (any rotation). Ends that are not declared states are recorded, not followed.">Find path home</button>
+        <button id="resolveHome" title="Return to the home square at rotation 0.">Home</button>
+        <span id="resolveStatus" class="part"></span>
+      </div>
+      <div id="resolveState" class="small"></div>
+      <div id="resolveCalls" class="resolve-calls"></div>
     </div>
     <footer id="buildFooter" class="build-footer"></footer>
     <script type="module" src="/src/main.ts"></script>

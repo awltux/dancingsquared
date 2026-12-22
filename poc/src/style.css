@@ -417,6 +417,19 @@ html, body {
 .fsm-toolbar .part { color: var(--dim); font-size: 13px; }
 #fsmFrame { flex: 1; border: 0; background: #fff; }
 
+/* THE RESOLVE PANEL: the suggestion list. The rows are the lattice's edges, ordered by verdict (`resolve-view.ts`):
+   a known call first, then a new family (the question), then off-construction ends, then the refused ones. The list is
+   the only scrolling part, like the timeline in the sequencer panel. */
+#resolvePanel { display: flex; flex-direction: column; min-height: 0; }
+.resolve-calls { overflow-y: auto; max-height: 60vh; margin-top: 6px; display: flex; flex-direction: column; gap: 6px; }
+.resolve-call { border: 1px solid #2a3542; border-radius: 6px; padding: 6px 8px; display: flex; flex-direction: column; gap: 4px; }
+.resolve-call b { font-weight: 600; }
+.resolve-call .part { color: var(--dim); font-size: 12px; }
+.resolve-call button { align-self: flex-start; }
+.resolve-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.resolve-ask span { flex: 1 1 100%; font-size: 12px; color: var(--dim); }
+.resolve-refused { opacity: 0.55; }
+
 /* ================================================================ the sequencer HUD
    FOUR ZONES AND FOUR DRAWERS, and the two rules that make the layout work are both about SCROLLING.
    The panel used to be one flat stack that scrolled as a whole, so the transport and the call list drifted

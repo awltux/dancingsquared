@@ -2069,6 +2069,42 @@ and the order the two listeners run in is not something to depend on.
 screen — *"a caller who hid the dancers in the editor would find them gone in the browse view too, with nothing on
 that panel to explain why"* — so offering the dialog elsewhere would be offering two controls that do nothing. It
 is closed on leaving the editor for the same reason.
+## Resolve mode: the lattice, its suggestions, and the user's verdict
+
+Asked for as: *"A feature that expands the edges of the FSM that tries to resolve the dancers to their home position.
+The app should suggest calls and the user should be asked whether end formation is valid (if it doesn't already
+exist)"*, with *"the user should be presented with a scoring system suggesting validity, but users have the final yes/no
+veto"*.
+
+**The state is the engine's lattice state** (`dancing-squared-engine`: `latticeStateOf`), not a name: a labelled symmetric
+board — the eight home dancers on the eight spots of a *declared spot set* (a family), mirror-opposite pairs on antipodal
+spots facing opposite. The four HOME states are the squared set in each of its four rotations, partners rotated with it,
+facing the centre. The declared families are the level's own: `declaredFamilyKeys` over the engine's `getUniqueFormations`
+and `allVariantSetups` (44 for Mainstream at the time of writing), plus whatever the user has accepted in this browser.
+
+**The controls.** Level (the call set; changing it rebuilds the lattice for that level) · From (a HOME rotation, or a
+declared formation state one suggested call from home) · **Suggest calls** (the legal calls from the current state, each
+with the end it reaches) · **Find path home** (a bounded breadth-first search, up to 3 calls / 6 expanded states, to the
+nearest HOME square) · **Home** (back to rotation 0).
+
+**Every suggestion is an engine edge.** `latticeEdges` calls the engine's own `legalCalls` and `applyToBoard` and
+classifies the end: a **declared state** (press *Take* — no question), a **new family** (a symmetric construction state on
+a spot set nobody declared — the app asks *"is this end formation valid?"* with the `validityScore` and its missing
+components; *yes* adds the spot set to the declared families for this browser, *no* is remembered and the end is not asked
+about again), or **off the construction** (a 45-degree facing, a collision: the score says how close, a *yes* only
+records the board — the lattice takes symmetric cardinal boards only). The list is ordered: known ends first, then new
+families, then off-construction ends, then the refused ones (`resolve-view.ts`: the pure half of the panel, measured by
+`poc/tools/formation-resolve-probe.mjs`).
+
+**The user's answers live in `localStorage` under one versioned key** (`dsq-resolve-validations-v1`): accepted families
+(spot-set key + the score that was shown), refused ends (call + kind + family), recorded formations. A missing or corrupt
+record reads as empty rather than breaking the panel.
+
+**The cost is announced.** Building the level's Sequencer, the first `latticeEdges` sweep, every *Suggest calls* on a new
+state and each expanded state in a search are `legalCalls` over the level's catalogue — seconds each (measured 1.5–7.7 s
+per state in `engine/test/tools/formation-graph-census.mjs`), so the status line says what is running and the buttons
+ignore a second press until it finishes. Nothing here builds a bulk map: the map is discovered a few states per query.
+
 ## Notes / current limitations
 
 - **Install caveat:** in this sandbox `npm install` used `--ignore-scripts`

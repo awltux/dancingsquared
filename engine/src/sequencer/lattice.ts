@@ -202,3 +202,76 @@ export function declaredFamilyKeys(geometries: readonly { dancers: readonly Pick
   }
   return families;
 }
+
+/**
+ * THE CANONICAL LATTICE STATE OF AN UNLABELLED GEOMETRY - "use arbitrary calls within a level to suggest possible call
+ * sequences FROM ANY FORMATION": a named formation is geometry (eight positions, facings and genders), while a lattice
+ * state is LABELLED. This gives every symmetric geometry ONE labelling, so a formation picked by name becomes a state the
+ * resolve search can start from.
+ *
+ * THE RULE, and it is a canonical choice rather than a recovered identity:
+ *   1. THE HOME GEOMETRY IS THE HOME STATE. The engine's own identity rule (`assignHomeIdentity`) reads home labels off
+ *      a squared set and nothing else, so a geometry equal to the home square's - the eight home spots, each dancer
+ *      facing the centre - is the unrotated home state (`homeStates()[0]`). (All four home states are the same
+ *      geometry; the unrotated one is the same tie-break `assignHomeIdentity` makes.)
+ *   2. EVERY OTHER SYMMETRIC GEOMETRY: eight distinct spots in four antipodal pairs, each pair's two dancers facing
+ *      opposite ways and carrying the same gender, two boy pairs and two girl pairs. The two boy pairs take the
+ *      mirror-opposite pairs (1,5) and (3,7), the two girl pairs take (2,6) and (4,8); pairs are ordered by the
+ *      lexicographically smaller spot of each pair (x, then y), and within a pair the dancer on the smaller spot gets
+ *      the lower id. Ids then carry their home couple and gender from `HOME_DANCERS`.
+ *   3. A geometry that fails 2 (not symmetric, mixed-gender antipodes, a phantom, non-cardinal facings) is not a state
+ *      and returns null.
+ *
+ * WHY A CHOICE IS UNAVOIDABLE, measured: the squared-set geometry is unchanged by a quarter turn, so NO geometry-only
+ * rule can tell which pair is "ids 1 and 5" - the home labels are data (the engine reads them off the Static Square
+ * geometry the same way, deterministically). The rule above is documented so every reader gets the same state for the
+ * same name; the four HOME rotations stay in the Resolve panel's start picker as themselves.
+ */
+export function latticeStateOfGeometry(geometry: readonly Matchable[]): LatticeState | null {
+  if (geometry.length !== 8) return null;
+  const home = homeStates()[0];
+  const sameSet = home.dancers.every((h) => geometry.some((d) =>
+    Math.abs(d.x - h.x) < EPS && Math.abs(d.y - h.y) < EPS && Math.abs(Math.cos(d.heading - h.heading) - 1) < EPS));
+  if (sameSet) return home;
+  const used = new Set<number>();
+  interface Pair {
+    readonly low: number;
+    readonly high: number;
+    readonly gender: 'boy' | 'girl';
+  }
+  const pairs: Pair[] = [];
+  for (let i = 0; i < geometry.length; i++) {
+    if (used.has(i)) continue;
+    const a = geometry[i];
+    let j = -1;
+    for (let k = 0; k < geometry.length; k++) {
+      if (k === i || used.has(k)) continue;
+      if (Math.abs(geometry[k].x + a.x) < EPS && Math.abs(geometry[k].y + a.y) < EPS) {
+        j = k;
+        break;
+      }
+    }
+    if (j < 0) return null;
+    const b = geometry[j];
+    if (Math.abs(Math.cos(a.heading - b.heading) + 1) > EPS) return null;
+    if (a.gender !== b.gender || (a.gender !== 'boy' && a.gender !== 'girl')) return null;
+    used.add(i);
+    used.add(j);
+    const low = Math.abs(a.x - b.x) > EPS ? (a.x < b.x ? i : j) : (a.y < b.y ? i : j);
+    pairs.push({ low, high: low === i ? j : i, gender: a.gender });
+  }
+  const byLow = (a: Pair, b: Pair): number =>
+    round3(geometry[a.low].x) - round3(geometry[b.low].x) || round3(geometry[a.low].y) - round3(geometry[b.low].y);
+  const boys = pairs.filter((p) => p.gender === 'boy').sort(byLow);
+  const girls = pairs.filter((p) => p.gender === 'girl').sort(byLow);
+  if (boys.length !== 2 || girls.length !== 2) return null;
+  const assign: [Pair, number, number][] = [[boys[0], 1, 5], [girls[0], 2, 6], [boys[1], 3, 7], [girls[1], 4, 8]];
+  const dancers: LatticeDancer[] = [];
+  for (const [pair, lowId, highId] of assign) {
+    for (const [spot, id] of [[geometry[pair.low], lowId], [geometry[pair.high], highId]] as const) {
+      const homeDancer = homeOf(id)!;
+      dancers.push({ id, couple: homeDancer.couple, gender: homeDancer.gender, x: spot.x, y: spot.y, heading: spot.heading });
+    }
+  }
+  return latticeStateOf({ dancers });
+}

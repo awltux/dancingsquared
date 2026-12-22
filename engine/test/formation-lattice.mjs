@@ -13,7 +13,12 @@
 //      and NOT a declared state;
 //   4. the quantiser on the engine's own vocabulary: the declared families (44 for the Mainstream call set).
 //      The first-edge sweep - legal Mainstream calls from home and where they end - is in the non-light
-//      `engine/test/tools/formation-lattice-census.mjs`, because `legalCalls` there costs seconds.
+//      `engine/test/tools/formation-lattice-census.mjs`, because `legalCalls` there costs seconds;
+//   5. `latticeStateOfGeometry`: an unlabelled named formation gets ONE canonical labelled state (the home
+//      geometry is the home state; every other symmetric cardinal geometry pairs its two boy and two girl
+//      antipodal dimers onto (1,5)/(3,7) and (2,6)/(4,8) by the smaller spot), measured over the whole
+//      named library, with the negative controls (a 45-degree facing, a mixed-gender antipodal pair, a
+//      dancer off its antipode).
 //
 // THE SPECIFICALLY WRONG ANSWERS the negative controls rule out: state = geometry (an unlabelled set of
 // spots), which cannot express "home"; state = the board turned 45 degrees (the construction admits only
@@ -29,9 +34,12 @@ import {
   setParser,
   makeSquaredSet,
   latticeStateOf,
+  latticeStateOfGeometry,
   homeStates,
   boardOfLattice,
   declaredFamilyKeys,
+  parseFormations,
+  completedFormation,
   spotSetKey,
   HOME_DANCERS,
   LATTICE_OPPOSITE_PAIRS,
@@ -151,6 +159,53 @@ const swapped = { dancers: makeSquaredSet().dancers.map((d) => ({ ...d })) };
 const swapState = latticeStateOf(swapped);
 check(swapState !== null && swapState.key !== homes[0].key,
   'and swapping the two dancers of a mirror-opposite pair is another VALID state, with another key - the state is LABELLED, not the geometry');
+
+console.log('\n== 4. a named formation becomes a canonical labelled state (the "any formation" start) ==');
+{
+  const asGeometry = (dancers) => dancers.map((d) => ({ x: d.x, y: d.y, heading: d.heading, gender: d.gender }));
+  // THE HOME GEOMETRY IS THE HOME STATE - the engine's own identity rule reads home labels off a squared set.
+  const homeGeometry = latticeStateOfGeometry(asGeometry(homes[0].dancers));
+  check(homeGeometry !== null && homeGeometry.key === homes[0].key,
+    'the home geometry labels to the unrotated HOME state');
+  // A NAMED CORPUS FORMATION: Ocean Waves RH BGGB is a symmetric 2x4 board with cardinal facings.
+  const named = [...parseFormations(read('formations.xml'))];
+  const wave = named.find(([name]) => name === 'Ocean Waves RH BGGB');
+  check(wave !== undefined, 'the corpus still names Ocean Waves RH BGGB');
+  if (wave !== undefined) {
+    const full = completedFormation(wave[1].map((d) => ({ x: d.x, y: d.y, heading: (d.angleDeg * Math.PI) / 180, gender: d.gender })));
+    const s1 = latticeStateOfGeometry(full);
+    const s2 = latticeStateOfGeometry([...full].reverse());
+    check(s1 !== null && s2 !== null && s1.key === s2.key,
+      'the same named geometry labels to the same state whatever the array order');
+    check(s1 !== null && latticeStateOf(boardOfLattice(s1))?.key === s1.key,
+      'and the canonical labelling is a state the quantiser takes back to the same key');
+    // NEGATIVE CONTROLS on the labelling rule.
+    const turned = full.map((d) => ({ ...d, heading: d.heading + Math.PI / 4 }));
+    check(latticeStateOfGeometry(turned) === null,
+      'NEGATIVE CONTROL: a 45-degree facing gives no state - a diagonal-facing formation is outside the construction');
+    const mixed = full.map((d, i) => (i === 0 ? { ...d, gender: 'girl' } : d));
+    check(latticeStateOfGeometry(mixed) === null,
+      'NEGATIVE CONTROL: an antipodal pair of mixed genders gives no state');
+    const off = full.map((d, i) => (i === 0 ? { ...d, x: d.x + 0.5 } : d));
+    check(latticeStateOfGeometry(off) === null,
+      'NEGATIVE CONTROL: a dancer off its antipodal spot gives no state');
+  }
+  // THE WHOLE NAMED LIBRARY: how many eight-dancer names the corpus carries and how many label. The two numbers are
+  // printed; the check is the partitioning, not a corpus count that growth would move silently.
+  let eight = 0;
+  let labelled = 0;
+  let unlabelled = 0;
+  for (const [, ds] of named) {
+    const full = completedFormation(ds.map((d) => ({ x: d.x, y: d.y, heading: (d.angleDeg * Math.PI) / 180, gender: d.gender })));
+    if (full.length !== 8) continue;
+    eight++;
+    if (latticeStateOfGeometry(full) !== null) labelled++;
+    else unlabelled++;
+  }
+  console.log(`  ${eight} named eight-dancer formations: ${labelled} label to a lattice state, ${unlabelled} do not`);
+  check(eight > 0 && labelled > 0 && unlabelled > 0 && labelled + unlabelled === eight,
+    `every named eight-dancer formation is classified: ${labelled} labelled, ${unlabelled} outside the cardinal-facings construction`);
+}
 
 // The first-edge sweep (legal Mainstream calls from the home square and where they end) lives in the non-light
 // `engine/test/tools/formation-lattice-census.mjs`: `legalCalls` over the 291-tam Mainstream catalogue costs seconds,

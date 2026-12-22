@@ -175,7 +175,7 @@ export { partitionsFor, MIXED_PARTITION_CAP } from './sequencer/applicator.js';
 // not All8's FASR letters, is what bounds the FSM's node set.
 export { geometryKey, buildCellLattice, boardMatchables, CELL_ROUND, congruenceOf, congruentWithin, CONGRUENCE_SIGNATURE_MAX } from './sequencer/cells.js';
 export type { BoardCell, CellGeometry, CellLattice } from './sequencer/cells.js';
-export { latticeStateOf, homeStates, boardOfLattice, declaredFamilyKeys, spotSetKey, LATTICE_OPPOSITE_PAIRS, LATTICE_STATES_PER_FAMILY } from './sequencer/lattice.js';
+export { latticeStateOf, latticeStateOfGeometry, homeStates, boardOfLattice, declaredFamilyKeys, spotSetKey, LATTICE_OPPOSITE_PAIRS, LATTICE_STATES_PER_FAMILY } from './sequencer/lattice.js';
 export type { LatticeDancer, LatticeState } from './sequencer/lattice.js';
 export { latticeEnd, latticeEdges, validityScore, resolveFrom } from './sequencer/lattice-graph.js';
 export type { LatticeEnd, LatticeEndKind, LatticeEdge, ValidityComponent, ValidityReport, ResolveResult } from './sequencer/lattice-graph.js';

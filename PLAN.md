@@ -2276,6 +2276,54 @@ an exit code — a probe that stops early, or one whose `check` helper prints so
 recognise, passes. The runner prints the list every run, which is the honest place to leave it until the
 signal matters.
 
+### THE FORMATION LATTICE IS THE ENGINE'S STATE SPACE — phases 0-5 (the FSM as the heart of the engine)
+
+Asked for as: *"I still think the state machine is the way to implement this... Make a plan that makes the FSM the heart
+of the engine, defining what moves are valid. I want a feature that expands the edges of the FSM that tries to resolve the
+dancers to their home position. The app should suggest calls and the user should be asked whether end formation is valid
+(if it doesn't already exist)."* The state space is the all8.com article's finite symmetric construction (Rich Reel,
+"How 'Unresolved' Can a Square Be?", 2004), reproduced from the engine's own coordinates by
+`engine/test/tools/formation-lattice-census.mjs` (`c1d42905`).
+
+THE DECISIONS (the user's answers, recorded here because they are the plan's assumptions):
+- a state is LABELLED: the eight home dancers on a declared spot set, mirror-opposite pairs (1-5, 2-6, 3-7, 4-8, derived
+  from `HOME_DANCERS`) on antipodal spots facing opposite; a family = one spot set;
+- HOME = four states: the squared set in each of its four rotations, partners rotated with the set, facing the centre;
+- the lattice is a UNION of declared families (2x4 first, the squared set next as the home family); the corpus declares
+  41 symmetric-capable 8-spot sets (4,030,464 states if all were families) and every named 8-dancer formation is
+  symmetric (219/219);
+- legality = the engine's own `legalCalls` / `applyToBoard` (the level's registered call set, including the corpus's
+  authored start-formation restrictions - `getUniqueFormations()` + `allVariantSetups()` is the declared vocabulary);
+- validity of a new end = a transparent 0..100 score with its reasons; the user has the final yes/no veto; a yes adds the
+  FAMILY (spot set) for that browser, a no is remembered; an off-construction end can only be recorded, not promoted;
+- the map is LAZY first: expanding one state is `legalCalls` over the level's catalogue, MEASURED 1.5-7.7 s per state, so a
+  bulk map is offline work later.
+
+LANDED
+- `c1d42905` Phase 0: the census - 2x4 family 196,608, squared-set family 98,304, HOME 4; 41 declared 8-spot sets;
+  all 219 named 8-dancer formations symmetric; engine declared lattice 170 geometries (143 at 8), Mainstream scoped 83,
+  FSM asset 68 states.
+- `089448ee` Phase 1: `engine/src/sequencer/lattice.ts` - state key, quantiser `latticeStateOf(board, families?)`, the four
+  HOME states, `declaredFamilyKeys`, `LATTICE_OPPOSITE_PAIRS`; `engine/test/formation-lattice.mjs` (light, 3.5 s).
+- `86d7a302`: the quantiser also requires eight DISTINCT spots - `Box the Gnat` from home ended with two mirror pairs on
+  the same two spots and was accepted as a state; of the 128 legal Mainstream calls from home, 10 of the 15
+  "undeclared family" ends were collisions (5 remain).
+- `b1ed4aab` Phases 2-3: `engine/src/sequencer/lattice-graph.ts` - `latticeEnd`, `latticeEdges`, `validityScore`,
+  `resolveFrom` (bounded BFS over declared states to HOME, undeclared ends recorded not followed);
+  `engine/test/tools/formation-graph-census.mjs`: from the home square 128 legal Mainstream calls - 62 declared states,
+  5 new-family states, 61 off-construction; scores 100 / 85 / 40..75 (the kinds SEPARATE); a one-call resolve witness from
+  a non-home declared state (`All 4 Men Lead Reverse Flutterwheel` -> `All 4 Women Lead Flutterwheel`) recording 31
+  undeclared ends.
+- `7d99c29a`: the lattice harness uses `normAngle` (the `angle-normalisation` gate caught a hand-rolled atan2).
+- `e9e83ba9` Phase 5: the POC RESOLVE mode - `poc/src/resolve-view.ts` (pure: verdicts, order, the versioned store
+  `dsq-resolve-validations-v1`, tolerant reader), `poc/src/resolve-ui.ts` (calls the engine's lattice functions),
+  `poc/index.html`/`main.ts`/`style.css`, `poc/tools/formation-resolve-probe.mjs` (all checks pass), `poc/README.md`.
+
+STILL TO DO (phase 6+): the full light tier's known reds are unchanged; the lattice is NOT yet on the engine's legality
+path (the old 68-state FSM asset and `buildFsmTable` still exist beside it); the 61-edge coded-vs-catalogue divergence is
+not adjudicated; the per-state expansion cost has not been optimised; and the user's accepted families are per-browser
+localStorage data, not yet exported into a shared map.
+
 ### Phase H — the solver side (the Phase 3 leftover)
 
 **Owner:** the search's remaining C term. `library.allVariantSetups()` is still the flat list that

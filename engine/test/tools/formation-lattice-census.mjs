@@ -52,6 +52,8 @@
 //   engine declared geometries              : 170 (143 at eight dancers, all symmetric)
 //   Mainstream state set (scoped)           :  83 ( 56 at eight dancers, all symmetric)
 //   shipped FSM asset states                :  68
+//   first edges from the home square        : 128 legal Mainstream calls; 77 end on a construction
+//                                             state, 62 on a declared family state; 44 declared families
 //
 // THE CORPUS IS LARGER THAN THE PLAN'S OLDER FIGURES (293 names against 273; 170 geometries against
 // 155; 68 asset states against 65) - those came from earlier snapshots, so the pins here are the
@@ -71,6 +73,10 @@ import {
   completedFormation,
   buildCellLattice,
   HOME_DANCERS,
+  LATTICE_OPPOSITE_PAIRS,
+  declaredFamilyKeys,
+  latticeStateOf,
+  makeSquaredSet,
 } from '../../dist/index.js';
 import { corpusRoot, filesOf, tamsOf } from 'dancing-squared-corpus';
 
@@ -107,20 +113,12 @@ const FAMILY_SPOTS = new Map([
 // The construction: labelled dancers, mirror-opposite pairs, four facings, the symmetry rule.
 // ----------------------------------------------------------------------------------------------------
 
-/** The four mirror-opposite dancer pairs, DERIVED from the home spots (antipodal home positions). */
-const oppositePairs = (() => {
-  const pairs = [];
-  const used = new Set();
-  for (const d of HOME_DANCERS) {
-    if (used.has(d.id)) continue;
-    const opposite = HOME_DANCERS.find((h) => at(h.x) === at(-d.x) && at(h.y) === at(-d.y));
-    if (!opposite) throw new Error(`home dancer ${d.id} has no antipodal partner in HOME_DANCERS`);
-    used.add(d.id);
-    used.add(opposite.id);
-    pairs.push([d.id, opposite.id]);
-  }
-  return pairs;
-})();
+/**
+ * The four mirror-opposite dancer pairs. THE RULE IS THE LATTICE MODULE'S (`LATTICE_OPPOSITE_PAIRS`, derived there
+ * from `HOME_DANCERS`), not a second copy of the derivation - the census and the quantiser have to agree about which
+ * dancer is whose mirror opposite or a state recognised by one would not be enumerated by the other.
+ */
+const oppositePairs = LATTICE_OPPOSITE_PAIRS;
 
 /** The antipodal spot pairs of a spot set (index pairs, in spot order). */
 const antipodalSpots = (spots) => {
@@ -363,7 +361,44 @@ check(scoped.geometries.length >= asset.table.states.length,
 check(Object.keys(asset.table.edges).length === asset.table.states.length,
   'the FSM asset keys one edge list per state');
 
-console.log('\n== 5. the gap the plan has to cross ==');
+console.log('\n== 5. the first edges: legal Mainstream calls from the home square ==');
+{
+  // THE PHASE 1 QUANTISER on the engine's own boards: turn a board into the lattice state it is (`latticeStateOf`),
+  // with the DECLARED families as the boundary. Measured here rather than in the light `formation-lattice` gate because
+  // `legalCalls` over the 291-tam Mainstream catalogue costs seconds.
+  const families = declaredFamilyKeys([
+    ...seq.library.getUniqueFormations().map((f) => ({ dancers: f.dancers })),
+    ...seq.library.allVariantSetups().map((dancers) => ({ dancers })),
+  ]);
+  const home = makeSquaredSet();
+  const startState = latticeStateOf(home, families);
+  const legal = seq.legalCalls(home);
+  let onConstruction = 0;
+  let onDeclared = 0;
+  const examples = [];
+  for (const call of legal) {
+    const r = seq.applyToBoard(home, call);
+    if (!r.legal) continue;
+    const any = latticeStateOf(r.board);
+    if (any) onConstruction++;
+    const declaredState = any ? latticeStateOf(r.board, families) : null;
+    if (declaredState) {
+      onDeclared++;
+      if (examples.length < 3) examples.push(`${call} -> ${declaredState.key.split(' ').slice(0, 2).join(' ')}...`);
+    }
+  }
+  console.log(`  declared spot-set families (Mainstream)  : ${families.size}`);
+  console.log(`  the start board is a declared state      : ${startState !== null}`);
+  console.log(`  legal Mainstream calls from home         : ${legal.length}`);
+  console.log(`  ending on ANY construction state         : ${onConstruction}`);
+  console.log(`  ending on a DECLARED family state        : ${onDeclared}`);
+  console.log(`  e.g. ${examples.join(' | ')}`);
+  check(startState !== null, 'the engine\'s start board is a declared lattice state (the unrotated home state)');
+  check(legal.length > 0 && onConstruction > 0 && onDeclared > 0 && onDeclared <= onConstruction,
+    `the first edges exist: ${onDeclared} of ${legal.length} legal calls from home end on a declared lattice state`);
+}
+
+console.log('\n== 6. the gap the plan has to cross ==');
 console.log('  home (the squared set) is NOT on the 2x4 spot sets, so a map over the 2x4 family alone can never finish a resolve;');
 console.log('  the squared-set family (98,304) is the home family, and the 4 rotated home squares are its HOME states.');
 

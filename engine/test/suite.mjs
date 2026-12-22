@@ -505,8 +505,17 @@ export const SUITE = [
   // formations and the engine's declared/state lattices against them. MEASURED at the first run: 41
   // distinct symmetric-capable 8-spot sets in the corpus (4,030,464 states if all were families),
   // and only 39 of the 219 eight-dancer names on the article's two 2x4/squared-set spot sets.
-  // ~2s: the enumeration plus two corpus parses; not in `light` because of the enumeration.
-  { h: 'formation-lattice-census', sub: 'tools', light: false, why: 'enumerates the symmetric-state families (196,608 + 98,304 boards) and classifies the corpus against them' },
+  // It also carries the FIRST-EDGE sweep (Phase 1's quantiser on the engine's own boards): 128 legal
+  // Mainstream calls from the home square, 77 ending on a construction state and 62 on a DECLARED
+  // family state, over 44 declared families. ~21s: the enumeration, two corpus parses and `legalCalls`.
+  { h: 'formation-lattice-census', sub: 'tools', light: false, why: 'enumerates the symmetric-state families (196,608 + 98,304 boards), classifies the corpus and sweeps the first edges from home' },
+  // PHASE 1 OF THE SAME PLAN: the pure lattice module's gate (lattice.ts) - the mirror-opposite
+  // pairs, the 98,304-per-family count, the four HOME states (rotations, partners rotated, facing the
+  // centre), and the quantiser `latticeStateOf` with each way a board can fail it (a 45-degree facing,
+  // a dancer off its antipode, the wrong home gender, a duplicate id, seven dancers). Its `families`
+  // argument is the finite boundary: a scaled squared set is a state by the construction and NOT a
+  // declared one. ~3.5s, most of it the Mainstream catalogue the declared families are read from.
+  { h: 'formation-lattice', light: true },
   // THE APPLY FAULTS, PINNED. Every (formation, call) application whose END board already has two dancers
   // on one spot - which no animation can repair - with the split that says whose fault each is. It was a
   // bare survey before this and the count went 22 -> 50 with no gate noticing. ~40s, all of it the sweep.

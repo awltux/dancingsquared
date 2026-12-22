@@ -36,8 +36,12 @@ const REPO = path.resolve(ENGINE, '..');
 const SRC = path.join(ENGINE, 'src');
 const ENTRIES_DIR = path.join(SRC, 'entries');
 
-/** The six entries, and the closure ceiling each is pinned at (measured at landing; may only fall). */
-const CEILINGS = { core: 8, document: 4, ids: 18, authoring: 16, sequencer: 54, all8: 2 };
+/**
+ * The six entries, and the closure ceiling each is pinned at (measured at landing; may only fall). RE-MEASURED for
+ * `sequencer` 54 -> 55 when `sequencer/lattice.ts` was added to the entry: the formation-lattice state module is
+ * part of the sequencer's published surface by design (the FSM-as-authority plan), not a drag on another entry.
+ */
+const CEILINGS = { core: 8, document: 4, ids: 18, authoring: 16, sequencer: 55, all8: 2 };
 const EXPECTED_ENTRIES = Object.keys(CEILINGS).sort();
 
 let failures = 0;

@@ -36,6 +36,7 @@ import {
   HOME_DANCERS,
   LATTICE_OPPOSITE_PAIRS,
   LATTICE_STATES_PER_FAMILY,
+  normAngle,
 } from '../dist/index.js';
 import { corpusRoot, filesOf, tamsOf } from 'dancing-squared-corpus';
 
@@ -93,7 +94,7 @@ const rotatedOk = homes.every((h, q) => h.dancers.every((d) => {
     [x, y] = quarter.x(x, y);
     heading = quarter.heading(heading);
   }
-  return Math.abs(d.x - x) < 1e-9 && Math.abs(d.y - y) < 1e-9 && Math.abs(Math.atan2(Math.sin(d.heading - heading), Math.cos(d.heading - heading))) < 1e-9;
+  return Math.abs(d.x - x) < 1e-9 && Math.abs(d.y - y) < 1e-9 && Math.abs(normAngle(d.heading - heading)) < 1e-9;
 }));
 check(rotatedOk, 'each home state is the home square rotated a quarter turn, partners and facings rotating with it');
 const start = latticeStateOf(makeSquaredSet());

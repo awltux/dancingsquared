@@ -21,6 +21,7 @@ import {
   homeStates,
   latticeEdges,
   latticeStateOf,
+  latticeStateOfGeometry,
   makeSquaredSet,
   resolveFrom,
   validityScore,
@@ -51,7 +52,8 @@ const nextPaint = (): Promise<void> =>
 /** The engine's `LatticeEdge` as the pure module's `Suggestion`. */
 const asSuggestion = (e: LatticeEdge): Suggestion => ({ call: e.call, kind: e.end.kind, family: e.end.family });
 
-export class ResolveController {
+/** The panel's controller: module-private, so only `initResolve` hands it out (as its one published method). */
+class ResolveController {
   private readonly levelSel = el<HTMLSelectElement>('resolveLevel');
   private readonly startSel = el<HTMLSelectElement>('resolveStart');
   private readonly suggestBtn = el<HTMLButtonElement>('resolveSuggest');
@@ -129,6 +131,19 @@ export class ResolveController {
         if (edge.end.kind === 'state' && edge.end.state !== null) {
           this.starts.push({ label: `${edge.call} → ${this.describe(edge.end.state)}`, state: edge.end.state });
         }
+      }
+      // ANY NAMED FORMATION: every eight-dancer name the level carries whose geometry is a symmetric cardinal board
+      // gets its ONE canonical labelled state (`latticeStateOfGeometry`); the names that face diagonally (Circle,
+      // Promenade, ...) are outside the construction and are not offered. A state already in the list by key is not
+      // repeated, and the names are sorted so the picker is stable.
+      const seen = new Set(this.starts.map((s) => s.state.key));
+      const namedFormations = [...seq.getUniqueFormations()].sort((a, b) => a.name.localeCompare(b.name));
+      for (const f of namedFormations) {
+        if (f.dancers.length !== 8) continue;
+        const state = latticeStateOfGeometry(f.dancers);
+        if (state === null || seen.has(state.key)) continue;
+        seen.add(state.key);
+        this.starts.push({ label: f.name, state });
       }
       this.startSel.innerHTML = '';
       this.starts.forEach((s, i) => this.startSel.add(new Option(s.label, String(i))));
@@ -302,7 +317,7 @@ function safeSet(key: string, value: string): void {
 let instance: ResolveController | null = null;
 
 /** The Resolve panel's controller, built once (its constructor only wires the controls; nothing heavy). */
-export function initResolve(): ResolveController {
+export function initResolve(): { show(): void } {
   instance ??= new ResolveController();
   return instance;
 }

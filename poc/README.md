@@ -2082,10 +2082,14 @@ spots facing opposite. The four HOME states are the squared set in each of its f
 facing the centre. The declared families are the level's own: `declaredFamilyKeys` over the engine's `getUniqueFormations`
 and `allVariantSetups` (44 for Mainstream at the time of writing), plus whatever the user has accepted in this browser.
 
-**The controls.** Level (the call set; changing it rebuilds the lattice for that level) · From (a HOME rotation, or a
-declared formation state one suggested call from home) · **Suggest calls** (the legal calls from the current state, each
-with the end it reaches) · **Find path home** (a bounded breadth-first search, up to 3 calls / 6 expanded states, to the
-nearest HOME square) · **Home** (back to rotation 0).
+**The controls.** Level (the call set; changing it rebuilds the lattice for that level) · From (a HOME rotation, a
+declared formation state one suggested call from home, or **any named eight-dancer formation of the level**, each by its
+canonical labelled state — `latticeStateOfGeometry`: the home geometry is the home state; every other symmetric cardinal
+geometry pairs its two boy and two girl antipodal dimers onto (1,5)/(3,7) and (2,6)/(4,8) by the smaller spot. 212 of
+the 219 named corpus formations label; the other 7 — Circle, Promenade, the Grand Circles, Single File Promenade and the
+two Alamo Waves — face diagonally and are outside the construction) · **Suggest calls** (the legal calls from the current
+state, each with the end it reaches) · **Find path home** (a bounded breadth-first search, up to 3 calls / 6 expanded
+states, to the nearest HOME square) · **Home** (back to rotation 0).
 
 **Every suggestion is an engine edge.** `latticeEdges` calls the engine's own `legalCalls` and `applyToBoard` and
 classifies the end: a **declared state** (press *Take* — no question), a **new family** (a symmetric construction state on

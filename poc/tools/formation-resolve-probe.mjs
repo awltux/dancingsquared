@@ -140,9 +140,11 @@ console.log('\n== 5. the board key is the id-sorted labelled pose ==');
 console.log('\n== 6. the panel CALLS the engine\'s lattice and never re-derives it ==');
 {
   const ui = src('src/resolve-ui.ts');
-  for (const name of ['latticeStateOf', 'latticeEdges', 'validityScore', 'resolveFrom', 'declaredFamilyKeys', 'homeStates', 'makeSquaredSet']) {
+  for (const name of ['latticeStateOf', 'latticeStateOfGeometry', 'latticeEdges', 'validityScore', 'resolveFrom', 'declaredFamilyKeys', 'homeStates', 'makeSquaredSet']) {
     check(new RegExp(`\\b${name}\\b`).test(ui), `resolve-ui.ts calls/imports ${name}`);
   }
+  check(/getUniqueFormations/.test(ui) && /label: f\.name/.test(ui),
+    'the From picker offers the named eight-dancer formations (each by its canonical labelled state) beside the HOME rotations and the one-call states');
   check(/from 'dancing-squared-engine'/.test(ui), 'and imports them from the engine package, not by re-implementing');
   check(/RESOLVE_STORE_KEY/.test(ui) && /localStorage/.test(ui), 'the answers use localStorage under the versioned key');
   check(!/Math\.\s*(sin|cos|atan2)/.test(ui), 'the panel computes no angle or symmetry of its own');

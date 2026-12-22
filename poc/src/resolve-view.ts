@@ -19,7 +19,7 @@
 // key, with the score shown when they said yes) and the ends refused (`refused`, by call + kind + family). A missing or
 // unreadable record reads as EMPTY rather than throwing - a corrupted answer must not take the panel down.
 
-export type SuggestionKind = 'state' | 'undeclared-family' | 'off-construction';
+type SuggestionKind = 'state' | 'undeclared-family' | 'off-construction';
 
 /** The part of a `LatticeEdge` this module needs - structural, so no engine import. */
 export interface Suggestion {
@@ -29,7 +29,7 @@ export interface Suggestion {
 }
 
 /** One family the user accepted as a valid formation (a "yes" whose state is a construction state). */
-export interface AcceptedFamily {
+interface AcceptedFamily {
   readonly family: string;
   /** The validity score shown when the question was asked. */
   readonly score: number;
@@ -38,7 +38,7 @@ export interface AcceptedFamily {
 }
 
 /** One end the user said is NOT valid, so the same suggestion is not asked about again. */
-export interface RefusedEnd {
+interface RefusedEnd {
   readonly call: string;
   readonly kind: SuggestionKind;
   readonly family: string | null;
@@ -50,7 +50,7 @@ export interface RefusedEnd {
  * with non-cardinal facings). Recorded, never silently promoted: the lattice's construction is the engine's, and a
  * user's yes cannot add a family to it - it can only record the claim for the next phase (a family derived from it).
  */
-export interface AcceptedFormation {
+interface AcceptedFormation {
   readonly key: string;
   readonly call: string;
   readonly score: number;

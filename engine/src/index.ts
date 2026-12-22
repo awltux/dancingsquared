@@ -177,6 +177,8 @@ export { geometryKey, buildCellLattice, boardMatchables, CELL_ROUND, congruenceO
 export type { BoardCell, CellGeometry, CellLattice } from './sequencer/cells.js';
 export { latticeStateOf, homeStates, boardOfLattice, declaredFamilyKeys, spotSetKey, LATTICE_OPPOSITE_PAIRS, LATTICE_STATES_PER_FAMILY } from './sequencer/lattice.js';
 export type { LatticeDancer, LatticeState } from './sequencer/lattice.js';
+export { latticeEnd, latticeEdges, validityScore, resolveFrom } from './sequencer/lattice-graph.js';
+export type { LatticeEnd, LatticeEndKind, LatticeEdge, ValidityComponent, ValidityReport, ResolveResult } from './sequencer/lattice-graph.js';
 export { analyzeFasr } from './sequencer/fasr.js';
 // All8's call notation (abbreviation table, tokenizer, line decoder) - the shared vocabulary behind
 // both the get-out conformance harnesses and the All8 sequence import/export codec.

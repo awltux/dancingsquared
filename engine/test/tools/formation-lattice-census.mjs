@@ -52,8 +52,9 @@
 //   engine declared geometries              : 170 (143 at eight dancers, all symmetric)
 //   Mainstream state set (scoped)           :  83 ( 56 at eight dancers, all symmetric)
 //   shipped FSM asset states                :  68
-//   first edges from the home square        : 128 legal Mainstream calls; 77 end on a construction
-//                                             state, 62 on a declared family state; 44 declared families
+//   first edges from the home square        : 128 legal Mainstream calls; 62 end on a declared state,
+//                                             5 on a symmetric spot set nobody declared (a NEW family),
+//                                             61 off the construction; 44 declared families
 //
 // THE CORPUS IS LARGER THAN THE PLAN'S OLDER FIGURES (293 names against 273; 170 geometries against
 // 155; 68 asset states against 65) - those came from earlier snapshots, so the pins here are the
@@ -76,6 +77,7 @@ import {
   LATTICE_OPPOSITE_PAIRS,
   declaredFamilyKeys,
   latticeStateOf,
+  latticeEnd,
   makeSquaredSet,
 } from '../../dist/index.js';
 import { corpusRoot, filesOf, tamsOf } from 'dancing-squared-corpus';
@@ -373,29 +375,28 @@ console.log('\n== 5. the first edges: legal Mainstream calls from the home squar
   const home = makeSquaredSet();
   const startState = latticeStateOf(home, families);
   const legal = seq.legalCalls(home);
-  let onConstruction = 0;
-  let onDeclared = 0;
+  const kinds = { state: 0, 'undeclared-family': 0, 'off-construction': 0 };
   const examples = [];
   for (const call of legal) {
     const r = seq.applyToBoard(home, call);
     if (!r.legal) continue;
-    const any = latticeStateOf(r.board);
-    if (any) onConstruction++;
-    const declaredState = any ? latticeStateOf(r.board, families) : null;
-    if (declaredState) {
-      onDeclared++;
-      if (examples.length < 3) examples.push(`${call} -> ${declaredState.key.split(' ').slice(0, 2).join(' ')}...`);
+    const end = latticeEnd(r.board, families);
+    kinds[end.kind]++;
+    if (end.kind === 'state' && examples.length < 3) {
+      examples.push(`${call} -> ${end.state.key.split(' ').slice(0, 2).join(' ')}...`);
     }
   }
   console.log(`  declared spot-set families (Mainstream)  : ${families.size}`);
   console.log(`  the start board is a declared state      : ${startState !== null}`);
   console.log(`  legal Mainstream calls from home         : ${legal.length}`);
-  console.log(`  ending on ANY construction state         : ${onConstruction}`);
-  console.log(`  ending on a DECLARED family state        : ${onDeclared}`);
+  console.log(`    end on a declared state                : ${kinds.state}`);
+  console.log(`    a symmetric state on a NEW family      : ${kinds['undeclared-family']}`);
+  console.log(`    off the construction                   : ${kinds['off-construction']}`);
   console.log(`  e.g. ${examples.join(' | ')}`);
   check(startState !== null, 'the engine\'s start board is a declared lattice state (the unrotated home state)');
-  check(legal.length > 0 && onConstruction > 0 && onDeclared > 0 && onDeclared <= onConstruction,
-    `the first edges exist: ${onDeclared} of ${legal.length} legal calls from home end on a declared lattice state`);
+  check(legal.length > 0 && kinds.state > 0 && kinds['undeclared-family'] + kinds['off-construction'] > 0,
+    `the first edges exist: ${kinds.state} of ${legal.length} legal calls from home end on a declared lattice state, ` +
+    `${kinds['undeclared-family']} on a new family and ${kinds['off-construction']} off the construction`);
 }
 
 console.log('\n== 6. the gap the plan has to cross ==');

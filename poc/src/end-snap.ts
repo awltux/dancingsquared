@@ -34,7 +34,7 @@
 // than a copy of it.
 
 /** A dancer's or a spot's pose, and the gender a spot may declare (used only for the report). */
-export interface SnapPose {
+interface SnapPose {
   readonly x: number;
   readonly y: number;
   readonly heading: number;
@@ -42,7 +42,7 @@ export interface SnapPose {
 }
 
 /** The pairing in force, and the worst numbers it was achieved with. */
-export interface SnapMatch {
+interface SnapMatch {
   /** `pairing[dancer] = spot`, a permutation of `0..n-1`. */
   readonly pairing: readonly number[];
   /** The largest dancer-to-spot distance in the pairing, in board units. */
@@ -54,7 +54,7 @@ export interface SnapMatch {
 }
 
 /** Why the snap refused, in the words the panel shows. */
-export interface SnapRefusal {
+interface SnapRefusal {
   readonly refused: string;
 }
 

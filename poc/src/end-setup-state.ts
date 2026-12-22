@@ -79,8 +79,11 @@ export const KEEP_END_PLACEHOLDER = '— keep the current end —';
  *
  * The table lives here, with the wording, because both are claims about this ROW: the panel reads a row and hands its two
  * numbers to the engine's search, and a probe drives the pair without a DOM.
+ *
+ * NOT EXPORTED: the shape is this module's own (`NEAR_FILTER_CHOICES` and `nearFilterChoice` are the surface), and an
+ * `export` keyword on a type nothing outside names is what `engine/test/export-census.mjs` counts.
  */
-export interface NearFilterChoice {
+interface NearFilterChoice {
   /** How far a dancer may be from a spot, in board units. */
   readonly position: number;
   /** How far its facing may be from that spot's, in radians. */

@@ -131,5 +131,19 @@ if (near !== undefined) {
     'and starting AT home is a zero-call path, with no state expanded');
 }
 
+console.log('\n== 4. the matcher\'s memoised signature changes no answer ==');
+{
+  // The legality sweep was profiled on this census (see `match.ts`'s `distanceSignature`): memoising the sorted pairwise
+  // distances on the exact positions and the call-name suggestions made `legalCalls` cheaper. These two checks are the
+  // contract of that memo: a repeated sweep over the same board is identical, and a board whose ARRAY ORDER changed -
+  // same positions - gives the same calls. A wrong key or a leaky cache fails the second before the first.
+  const names = edges.map((e) => e.call).sort().join('|');
+  const repeated = seq.legalCalls(home).map((c) => c).sort().join('|');
+  check(repeated === names, `a repeated sweep over the same board returns the same legal calls (${edges.length} names)`);
+  const reversed = { dancers: [...home.dancers].reverse() };
+  const shuffled = seq.legalCalls(reversed).map((c) => c).sort().join('|');
+  check(shuffled === names, 'the same board in reversed dancer order gives the same legal calls (the signature memo is order-independent)');
+}
+
 console.log(failures ? `\n${failures} FAILURE(S)` : '\nall checks passed');
 process.exit(failures ? 1 : 0);

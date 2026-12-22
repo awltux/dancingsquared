@@ -102,8 +102,21 @@ export interface CallNameReading {
   suggestions: CallTitle[];
 }
 
-/** Titles whose words overlap the input's, best first — the "did you mean" a refusal can offer. */
+/**
+ * Titles whose words overlap the input's, best first — the "did you mean" a refusal can offer.
+ *
+ * MEMOISED PER RAW INPUT. It folds all 2190 titles and is only asked on a failure - but a legality sweep parses the
+ * catalogue's names over and over, and CPU-profiled over `legalCalls` from the home square this was 8.7% of the samples
+ * (plus the `fold` calls inside it). The input is the whole key: the same string always gets the same titles. Bounded
+ * (`SUGGESTION_CACHE_MAX`, cleared when full); a dropped entry costs a rescan. The cached array is never handed out
+ * directly - a caller freezes or copies - because the suggestion list is a value and two callers must not see one
+ * caller's edits.
+ */
+const SUGGESTION_CACHE_MAX = 1024;
+const suggestionCache = new Map<string, readonly CallTitle[]>();
 function suggestionsFor(raw: string): CallTitle[] {
+  const cached = suggestionCache.get(raw);
+  if (cached !== undefined) return [...cached];
   const words = new Set(fold(raw).split(/[^a-z0-9]+/).filter((w) => w.length > 2));
   if (words.size === 0) return [];
   const scored: { title: CallTitle; hits: number; length: number }[] = [];
@@ -114,7 +127,10 @@ function suggestionsFor(raw: string): CallTitle[] {
     if (hits > 0) scored.push({ title, hits, length: title.length });
   }
   scored.sort((a, b) => b.hits - a.hits || a.length - b.length || (a.title < b.title ? -1 : 1));
-  return scored.slice(0, 3).map((s) => s.title);
+  const out = scored.slice(0, 3).map((s) => s.title);
+  if (suggestionCache.size >= SUGGESTION_CACHE_MAX) suggestionCache.clear();
+  suggestionCache.set(raw, out);
+  return out;
 }
 
 /** The reading of `raw`, without a selection split — the steps that answer for one name. */

@@ -2318,11 +2318,22 @@ LANDED
 - `e9e83ba9` Phase 5: the POC RESOLVE mode - `poc/src/resolve-view.ts` (pure: verdicts, order, the versioned store
   `dsq-resolve-validations-v1`, tolerant reader), `poc/src/resolve-ui.ts` (calls the engine's lattice functions),
   `poc/index.html`/`main.ts`/`style.css`, `poc/tools/formation-resolve-probe.mjs` (all checks pass), `poc/README.md`.
+- `d15edf4a`: the matcher's distance signature and the call-name suggestion scan are memoised (exact-position key +
+  array fast path, bounded); A/B in one process: `legalCalls` ~17% cheaper by CPU time over 3 rounds; gate = the graph
+  census's section 4 (repeat sweep identical; reversed dancer array identical).
+- `fb6892e4`: the resolve probe no longer spells the `<tam>` literal (`tam-readers` had named it as a new hand slicer).
+- `9d6b05b2`: `latticeStateOfGeometry` - one canonical labelled state per named symmetric cardinal geometry (the home
+  geometry is the home state; 212 of 219 named eight-dancer formations label, the 7 that face diagonally do not).
+- `fb1a1f6c`: the Resolve From picker offers every named eight-dancer formation (canonical labelled state), and the
+  panel's helpers are unexported again (export-census back from 10 to its 5 pre-existing).
 
 STILL TO DO (phase 6+): the full light tier's known reds are unchanged; the lattice is NOT yet on the engine's legality
 path (the old 68-state FSM asset and `buildFsmTable` still exist beside it); the 61-edge coded-vs-catalogue divergence is
-not adjudicated; the per-state expansion cost has not been optimised; and the user's accepted families are per-browser
-localStorage data, not yet exported into a shared map.
+not adjudicated - and note it touches `latticeEdges` too: it takes its legal list from `legalCalls` (the applicator's
+catalogue application) and its END board from `sequencer.applyToBoard` (the coded-first play path), so for a name in both
+vocabularies the edge's end can be the coded result while the admission was the catalogue's; adjudicating the divergence
+to ONE authority is what settles which of the two `latticeEdges` must use; the per-state expansion cost is ~17% cheaper
+but still ~0.7 s warm; the user's accepted families are per-browser localStorage data, not yet exported into a shared map.
 
 ### Phase H — the solver side (the Phase 3 leftover)
 

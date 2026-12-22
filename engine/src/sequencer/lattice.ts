@@ -114,7 +114,10 @@ function homeOf(id: number) {
  *   2. each dancer's gender is its home gender (the arrangement is part of the labelled state);
  *   3. each dancer faces one of the four cardinal directions (the article's 4 facings, no 45-degree facings);
  *   4. every mirror-opposite pair stands on antipodal spots and faces opposite ways - which is also what makes the spot
- *      set four-antipodal-pair capable, the article's symmetry rule.
+ *      set four-antipodal-pair capable, the article's symmetry rule;
+ *   5. the eight spots are DISTINCT. Not implied by 4: two mirror pairs can each be antipodal on the SAME two spots, and
+ *      that is two dancers on one spot and two empty spots - not a formation. (MEASURED: `Box the Gnat` from the home
+ *      square ends that way, and it was the case that made the collision a check of its own.)
  *
  * `families`, when given, is the set of DECLARED spot-set family keys (`declaredFamilyKeys`): a board that satisfies
  * the construction on a spot set nobody declared is not in the declared finite state space. Omitted, the construction is
@@ -142,6 +145,10 @@ export function latticeStateOf(board: Board, families?: ReadonlySet<string>): La
     // Opposite facings: the heading vectors are negatives, i.e. cos of the difference is -1.
     if (Math.abs(Math.cos(da.heading - db.heading) + 1) > EPS) return null;
   }
+  // THE EIGHT SPOTS ARE DISTINCT (check 5): two pairs may each be antipodal on the same two spots, which is two dancers
+  // on one spot.
+  const spots = new Set(physical.map((d) => `${round3(d.x)},${round3(d.y)}`));
+  if (spots.size !== 8) return null;
   const dancers: LatticeDancer[] = [];
   for (let id = 1; id <= 8; id++) {
     const d = byId.get(id)!;

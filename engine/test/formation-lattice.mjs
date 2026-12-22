@@ -131,6 +131,16 @@ check(mutate((b) => { b.dancers[1].id = 1; }) === null,
   'NEGATIVE CONTROL: a duplicate id is NOT a state');
 check(mutate((b) => { b.dancers.pop(); }) === null,
   'NEGATIVE CONTROL: seven dancers are NOT a state');
+// TWO PAIRS ON THE SAME TWO SPOTS: pair 2-6 moved onto pair 1-5's spots, still antipodal and opposite-facing. That is
+// two dancers on one spot and two empty spots - the case `Box the Gnat` from home was measured to end in.
+check(mutate((b) => {
+  const one = b.dancers.find((d) => d.id === 1);
+  const five = b.dancers.find((d) => d.id === 5);
+  const two = b.dancers.find((d) => d.id === 2);
+  const six = b.dancers.find((d) => d.id === 6);
+  [two.x, two.y, two.heading] = [one.x, one.y, one.heading];
+  [six.x, six.y, six.heading] = [five.x, five.y, five.heading];
+}) === null, 'NEGATIVE CONTROL: two mirror pairs on the SAME antipodal spots are NOT a state (the eight spots must be distinct)');
 const swapped = { dancers: makeSquaredSet().dancers.map((d) => ({ ...d })) };
 {
   const a = swapped.dancers.find((d) => d.id === 1);

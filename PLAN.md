@@ -2326,14 +2326,29 @@ LANDED
   geometry is the home state; 212 of 219 named eight-dancer formations label, the 7 that face diagonally do not).
 - `fb1a1f6c`: the Resolve From picker offers every named eight-dancer formation (canonical labelled state), and the
   panel's helpers are unexported again (export-census back from 10 to its 5 pre-existing).
+- `8e7fe141`: THE CODED-VS-CATALOGUE DIVERGENCE IS ADJUDICATED TO THE PLAY PATH
+  (`engine/test/tools/coded-catalogue-divergence.mjs`). On a 64-board sample, 513 selection-scoped coded calls admitted
+  by `legalCalls`: 439 agree, 62 disagree, 12 one-side refusals. The corpus's marker splits the 15 scoped coded
+  catalogue titles: SIX have eligible authorings (Couples Trade 10/10, Ends Cross Fold 6/6, Ends Fold 6/6, Ends Trade
+  5/6, Centers Arm Turn 3/4 1/1, Heads Forward and Back 1/1) - choreography, served by the authored tam where it admits
+  the board; NINE are `sequencer="no"` demo-only (the Run/Trade/Fold families the reference implements in code) and keep
+  the coded rule (a demo matched by geometry can move the wrong group: `Boys Trade` from Ocean Waves matched
+  `Waves, Boys in Center` and moved the four GIRLS). After: eligible 195 of 195 agree; demo-only 55 of 354 differ
+  (expected); whole-board rule-vs-tam disagreements stay open (55 of 210, the recorded agreement gate). The FSM table's
+  `enumerable()` now applies every call through `Sequencer.applyToBoard` (the play path) and keeps only what it accepts;
+  `assets/fsm-ms.json` regenerated: 70 states / 3930 edges (a base rebuild of the committed corpus was 70 / 3896 against
+  a stale shipped 68 / 3934); `latticeEdges` offers `legalNext` (catalogue + coded moves, permission-filtered) and ends
+  via `applyToBoard`; from home: 122 offered calls = 68 declared states + 5 new family + 49 off the construction (was
+  128 legal = 62 / 5 / 61). Harness re-pins: `fsm-asset` 70 / 3930 and its six fact counts; `reading-census` and
+  `cell-census` re-apply through the table's route.
 
-STILL TO DO (phase 6+): the full light tier's known reds are unchanged; the lattice is NOT yet on the engine's legality
-path (the old 68-state FSM asset and `buildFsmTable` still exist beside it); the 61-edge coded-vs-catalogue divergence is
-not adjudicated - and note it touches `latticeEdges` too: it takes its legal list from `legalCalls` (the applicator's
-catalogue application) and its END board from `sequencer.applyToBoard` (the coded-first play path), so for a name in both
-vocabularies the edge's end can be the coded result while the admission was the catalogue's; adjudicating the divergence
-to ONE authority is what settles which of the two `latticeEdges` must use; the per-state expansion cost is ~17% cheaper
-but still ~0.7 s warm; the user's accepted families are per-browser localStorage data, not yet exported into a shared map.
+STILL TO DO (phase 6+): the full light tier's known reds are unchanged; the FSM table now records the play path but the
+OLD as-is FSM asset + `buildFsmTable` are still the geometry-deduped table - the labelled lattice is not yet its state
+space; `cell-census` (stateSet pinned 84, measured 83), `level-census` (2 pins) and `apply-fault-gate` (98 against a
+ceiling of 97, identical before the adjudication) are pre-existing CORPUS-DRIFT reds owned by the corpus re-pin; the
+whole-board rule-vs-tam disagreements (55 of 210 on the sample) are the next adjudication; the per-state expansion cost
+is ~17% cheaper but still ~0.7 s warm; the user's accepted families are per-browser localStorage data, not yet exported
+into a shared map.
 
 ### Phase H — the solver side (the Phase 3 leftover)
 

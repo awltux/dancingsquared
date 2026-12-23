@@ -52,9 +52,11 @@
 //   engine declared geometries              : 170 (143 at eight dancers, all symmetric)
 //   Mainstream state set (scoped)           :  83 ( 56 at eight dancers, all symmetric)
 //   shipped FSM asset states                :  68
-//   first edges from the home square        : 128 legal Mainstream calls; 62 end on a declared state,
-//                                             5 on a symmetric spot set nobody declared (a NEW family),
-//                                             61 off the construction; 44 declared families
+//   first edges from the home square        : 122 calls the engine OFFERS (legalNext: catalogue + coded moves,
+//                                             permission-filtered); 68 end on a declared state, 5 on a symmetric
+//                                             spot set nobody declared (a NEW family), 49 off the construction;
+//                                             44 declared families. (Before the scoped-name adjudication and the
+//                                             legalCalls->legalNext change: 128 legal, 62 / 5 / 61.)
 //
 // THE CORPUS IS LARGER THAN THE PLAN'S OLDER FIGURES (293 names against 273; 170 geometries against
 // 155; 68 asset states against 65) - those came from earlier snapshots, so the pins here are the
@@ -77,7 +79,7 @@ import {
   LATTICE_OPPOSITE_PAIRS,
   declaredFamilyKeys,
   latticeStateOf,
-  latticeEnd,
+  latticeEdges,
   makeSquaredSet,
 } from '../../dist/index.js';
 import { corpusRoot, filesOf, tamsOf } from 'dancing-squared-corpus';
@@ -363,39 +365,38 @@ check(scoped.geometries.length >= asset.table.states.length,
 check(Object.keys(asset.table.edges).length === asset.table.states.length,
   'the FSM asset keys one edge list per state');
 
-console.log('\n== 5. the first edges: legal Mainstream calls from the home square ==');
+console.log('\n== 5. the first edges: the calls the engine offers from the home square ==');
 {
-  // THE PHASE 1 QUANTISER on the engine's own boards: turn a board into the lattice state it is (`latticeStateOf`),
-  // with the DECLARED families as the boundary. Measured here rather than in the light `formation-lattice` gate because
-  // `legalCalls` over the 291-tam Mainstream catalogue costs seconds.
+  // THE QUANTISER on the engine's own boards, through the LATTICE GRAPH's own rule (`latticeEdges` - the engine's
+  // `legalNext`: the catalogue's legal calls plus the coded moves that apply, filtered by the level's permission rules)
+  // rather than a second enumeration here. Measured in this non-light census because the sweep over the Mainstream
+  // catalogue costs seconds.
   const families = declaredFamilyKeys([
     ...seq.library.getUniqueFormations().map((f) => ({ dancers: f.dancers })),
     ...seq.library.allVariantSetups().map((dancers) => ({ dancers })),
   ]);
   const home = makeSquaredSet();
   const startState = latticeStateOf(home, families);
-  const legal = seq.legalCalls(home);
+  if (startState === null) throw new Error('the home square is not a lattice state');
+  const edges = latticeEdges(seq, startState, families);
   const kinds = { state: 0, 'undeclared-family': 0, 'off-construction': 0 };
   const examples = [];
-  for (const call of legal) {
-    const r = seq.applyToBoard(home, call);
-    if (!r.legal) continue;
-    const end = latticeEnd(r.board, families);
-    kinds[end.kind]++;
-    if (end.kind === 'state' && examples.length < 3) {
-      examples.push(`${call} -> ${end.state.key.split(' ').slice(0, 2).join(' ')}...`);
+  for (const edge of edges) {
+    kinds[edge.end.kind]++;
+    if (edge.end.kind === 'state' && examples.length < 3) {
+      examples.push(`${edge.call} -> ${edge.end.state.key.split(' ').slice(0, 2).join(' ')}...`);
     }
   }
   console.log(`  declared spot-set families (Mainstream)  : ${families.size}`);
   console.log(`  the start board is a declared state      : ${startState !== null}`);
-  console.log(`  legal Mainstream calls from home         : ${legal.length}`);
+  console.log(`  calls the engine offers from home        : ${edges.length}`);
   console.log(`    end on a declared state                : ${kinds.state}`);
   console.log(`    a symmetric state on a NEW family      : ${kinds['undeclared-family']}`);
   console.log(`    off the construction                   : ${kinds['off-construction']}`);
   console.log(`  e.g. ${examples.join(' | ')}`);
   check(startState !== null, 'the engine\'s start board is a declared lattice state (the unrotated home state)');
-  check(legal.length > 0 && kinds.state > 0 && kinds['undeclared-family'] + kinds['off-construction'] > 0,
-    `the first edges exist: ${kinds.state} of ${legal.length} legal calls from home end on a declared lattice state, ` +
+  check(edges.length > 0 && kinds.state > 0 && kinds['undeclared-family'] + kinds['off-construction'] > 0,
+    `the first edges exist: ${kinds.state} of ${edges.length} offered calls from home end on a declared lattice state, ` +
     `${kinds['undeclared-family']} on a new family and ${kinds['off-construction']} off the construction`);
 }
 

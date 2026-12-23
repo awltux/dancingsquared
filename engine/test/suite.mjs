@@ -505,10 +505,11 @@ export const SUITE = [
   // formations and the engine's declared/state lattices against them. MEASURED at the first run: 41
   // distinct symmetric-capable 8-spot sets in the corpus (4,030,464 states if all were families),
   // and only 39 of the 219 eight-dancer names on the article's two 2x4/squared-set spot sets.
-  // It also carries the FIRST-EDGE sweep (the quantiser on the engine's own boards): 128 legal
-  // Mainstream calls from the home square - 62 ending on a declared state, 5 on a new-family
-  // construction state, 61 off the construction - over 44 declared families. ~21s: the enumeration,
-  // two corpus parses and `legalCalls`.
+  // It also carries the FIRST-EDGE sweep (the quantiser on the engine's own boards, through
+  // `latticeEdges`): 122 calls the engine OFFERS from the home square (`legalNext` = the catalogue's
+  // legal calls + the coded moves that apply, permission-filtered) - 68 ending on a declared state,
+  // 5 on a new-family construction state, 49 off the construction - over 44 declared families. ~21s:
+  // the enumeration, two corpus parses and the call sweep.
   { h: 'formation-lattice-census', sub: 'tools', light: false, why: 'enumerates the symmetric-state families (196,608 + 98,304 boards), classifies the corpus and sweeps the first edges from home' },
   // PHASE 1 OF THE SAME PLAN: the pure lattice module's gate (lattice.ts) - the mirror-opposite
   // pairs, the 98,304-per-family count, the four HOME states (rotations, partners rotated, facing the
@@ -517,13 +518,24 @@ export const SUITE = [
   // argument is the finite boundary: a scaled squared set is a state by the construction and NOT a
   // declared one. ~3.5s, most of it the Mainstream catalogue the declared families are read from.
   { h: 'formation-lattice', light: true },
-  // PHASES 2-3: the lattice GRAPH's census (`lattice-graph.ts`) - the legal Mainstream calls from the
-  // home square classified by end (62 declared states, 5 NEW-family construction states, 61 off the
-  // construction, of 128), the validity score's separation of the three kinds (100 / 85 / <=75), and a
+  // PHASES 2-3: the lattice GRAPH's census (`lattice-graph.ts`) - the calls the engine OFFERS from the
+  // home square classified by end (68 declared states, 5 NEW-family construction states, 49 off the
+  // construction, of 122), the validity score's separation of the three kinds (100 / 85 / <=75), and a
   // bounded resolve search (`resolveFrom`): from a non-home declared state, a 1-call path back to a
-  // HOME state, recording 31 undeclared ends rather than following them. ~18s, most of it three
-  // `legalCalls` sweeps (a state expansion is 1.5-7.7 s - why the map is lazy and bounded).
-  { h: 'formation-graph-census', sub: 'tools', light: false, why: 'sweeps the edges from home, scores them, and runs one bounded resolve (three legalCalls)' },
+  // HOME state, recording 19 undeclared ends rather than following them. ~18s, most of it the
+  // `legalNext`/apply sweeps (a state expansion is 1.5-7.7 s under load - why the map is lazy and bounded).
+  { h: 'formation-graph-census', sub: 'tools', light: false, why: 'sweeps the edges from home, scores them, and runs one bounded resolve (three legalNext sweeps)' },
+  // THE CODED-VS-CATALOGUE DIVERGENCE, MEASURED AND ADJUDICATED (`tryCodedMove` + the FSM table's play path).
+  // The corpus's own marker splits the 15 scoped coded catalogue titles: SIX have eligible (sequencer)
+  // authorings - choreography - and the authored tam serves them wherever it admits the board (measured
+  // 195 of 195 agree; before the adjudication 62 of 513 disagreed and 12 were refused one side); NINE are
+  // `sequencer="no"` demo-only (the Run/Trade/Fold families the reference implements in code) and keep the
+  // coded rule (measured: the demo application differs on 55 of 354 calls - a geometric match can move the
+  // wrong group, e.g. `Boys Trade` from Ocean Waves moved the 4 girls via the demo `Waves, Boys in Center`).
+  // Whole-board rule-vs-tam disagreements stay open by the recorded agreement gate (55 of 210); the coded-only
+  // extension (selection calls the play path accepts that legalCalls never admits: 3791) is printed.
+  // ~4 min: two independent engine stacks over the catalogue and the home-neighbourhood boards.
+  { h: 'coded-catalogue-divergence', sub: 'tools', light: false, why: 'compares the catalogue and coded-first applications of every shared call name on the home neighbourhood, and pins the scoped adjudication' },
   // THE APPLY FAULTS, PINNED. Every (formation, call) application whose END board already has two dancers
   // on one spot - which no animation can repair - with the split that says whose fault each is. It was a
   // bare survey before this and the count went 22 -> 50 with no gate noticing. ~40s, all of it the sweep.

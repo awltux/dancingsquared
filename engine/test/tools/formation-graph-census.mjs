@@ -3,9 +3,12 @@
 //
 // Phase 2-3 of the FSM-as-authority plan, measured on the engine's own Mainstream vocabulary:
 //
-//   1. THE EDGES FROM HOME (`latticeEdges`): every legal call from the home square, classified by its end board -
-//      a declared lattice state, a symmetric state on a spot set nobody declared (a NEW family the app may ask the
-//      user about), or off the construction. This is the first row of the lazy map.
+//   1. THE EDGES FROM HOME (`latticeEdges`): every call the engine OFFERS from the home square (`legalNext`: the
+//      catalogue's legal calls plus the coded moves that apply, filtered by the level's permission rules), classified
+//      by its end board - a declared lattice state, a symmetric state on a spot set nobody declared (a NEW family the
+//      app may ask the user about), or off the construction. This is the first row of the lazy map. MEASURED after the
+//      scoped-name adjudication (`coded-catalogue-divergence.mjs`): 122 offered calls - 68 declared states, 5 new
+//      family, 49 off the construction (before it, from `legalCalls` alone: 128 - 62 / 5 / 61).
 //   2. THE VALIDITY SCORE (`validityScore`): the "scoring system suggesting validity, but users have the final
 //      yes/no veto" asked for. The score must SEPARATE the three kinds, or it is decoration: a declared state scores
 //      100, a new-family construction state 85, and an off-construction end must score below both. The per-kind ranges
@@ -13,8 +16,9 @@
 //   3. THE RESOLVE SEARCH (`resolveFrom`): from a state one call away from home, a bounded breadth-first search over
 //      declared states finds a path back; it must record, not follow, the ends that are not declared.
 //
-// COST IS THE POINT OF A BOUND. Expanding one state is `Sequencer.legalCalls` over the 291-tam Mainstream catalogue;
-// MEASURED 1.5-7.7 s per state, so the map is discovered lazily, a few states per query, never bulk-built here.
+// COST IS THE POINT OF A BOUND. Expanding one state is `Sequencer.legalNext`/`legalCalls` over the Mainstream
+// catalogue; MEASURED 1.5-7.7 s per state under load (~0.7 s warm after the memoisation), so the map is discovered
+// lazily, a few states per query, never bulk-built here.
 //
 // The reachable counts are measurements of THIS corpus snapshot: the harness prints them and pins the relationships
 // (kinds sum to the edges; the separation; a path exists), never a count that a corpus change should move silently.
@@ -138,11 +142,11 @@ console.log('\n== 4. the matcher\'s memoised signature changes no answer ==');
   // contract of that memo: a repeated sweep over the same board is identical, and a board whose ARRAY ORDER changed -
   // same positions - gives the same calls. A wrong key or a leaky cache fails the second before the first.
   const names = edges.map((e) => e.call).sort().join('|');
-  const repeated = seq.legalCalls(home).map((c) => c).sort().join('|');
-  check(repeated === names, `a repeated sweep over the same board returns the same legal calls (${edges.length} names)`);
+  const repeated = seq.legalNext(home).map((c) => c).sort().join('|');
+  check(repeated === names, `a repeated sweep over the same board offers the same calls (${edges.length} names)`);
   const reversed = { dancers: [...home.dancers].reverse() };
-  const shuffled = seq.legalCalls(reversed).map((c) => c).sort().join('|');
-  check(shuffled === names, 'the same board in reversed dancer order gives the same legal calls (the signature memo is order-independent)');
+  const shuffled = seq.legalNext(reversed).map((c) => c).sort().join('|');
+  check(shuffled === names, 'the same board in reversed dancer order offers the same calls (the signature memo is order-independent)');
 }
 
 console.log(failures ? `\n${failures} FAILURE(S)` : '\nall checks passed');

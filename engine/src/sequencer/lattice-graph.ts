@@ -50,13 +50,22 @@ export interface LatticeEdge {
 }
 
 /**
- * Every legal call from `state`, each with its classified end. The calls are the engine's `legalCalls` - the same list
- * every other part of the engine works from - and each end is the applicator's own `applyToBoard` result, quantised.
+ * Every call the engine OFFERS from `state`, each with its classified end.
+ *
+ * THE LIST IS `legalNext` - the picker's own whole-board list: the catalogue's legal calls PLUS the coded moves that
+ * apply (`Face Left` and the other derived calls the catalogue does not carry), filtered by the LEVEL'S PERMISSION
+ * RULES (`mayOffer` with the Sequencer's active level - the project's "some calls are restricted to some start
+ * formations in MS"). A caller that wants the raw catalogue list without the coded moves or the permission filter is
+ * asking a different question; the app's suggestion list is this one.
+ *
+ * The end of each edge is the Sequencer's own `applyToBoard`: since the scoped-name adjudication (`tryCodedMove`)
+ * serves a selection-scoped name from its authored tam wherever the tam admits the board, the admission and the end
+ * come from the SAME application for every name the catalogue admits; the coded rule serves only what no tam covers.
  */
 export function latticeEdges(sequencer: Sequencer, state: LatticeState, families: ReadonlySet<string>): LatticeEdge[] {
   const board = boardOfLattice(state);
   const out: LatticeEdge[] = [];
-  for (const call of sequencer.legalCalls(board)) {
+  for (const call of sequencer.legalNext(board)) {
     const applied = sequencer.applyToBoard(board, call);
     if (!applied.legal) continue;
     out.push({ call, end: latticeEnd(applied.board, families), endBoard: applied.board });

@@ -187,6 +187,22 @@ export class Sequencer {
     // THE AUTHORED TAM WINS WHERE IT AGREES WITH THE RULE - see `apply-source.ts` for the measurement, the
     // reported "dancers spin" bug it fixes, and the `Fan the Top` case that keeps the gate.
     if (!sel.selection && this.authoredWins(board, sel.call)) return null;
+    // SCOPED NAMES: THE AUTHORED TAM IS THE AUTHORITY WHERE THE CATALOGUE HAS AN ELIGIBLE (NON-DEMO) AUTHORING FOR THE
+    // NAME AND IT ADMITS THE BOARD - the adjudication of the recorded coded-vs-catalogue divergence, measured by
+    // `engine/test/tools/coded-catalogue-divergence.mjs`.
+    //
+    // MEASURED: 15 catalogue titles are a selection + a coded base. NINE have NO eligible authoring at all - the whole
+    // `sequencer="no"` demo families `Boys/Girls/Centers Run`, `Boys/Girls/Centers Trade`, `Boys/Girls Fold` and
+    // `Ends Run` (the reference implements Run, Trade and Fold in code). Their tams are ILLUSTRATIONS, and a demo matched
+    // by geometry can move the wrong group: `Boys Trade` from Ocean Waves matched the demo `from="Waves, Boys in
+    // Center"` and moved the four GIRLS. Those nine keep the coded selection path. The other SIX have eligible
+    // authorings (`Couples Trade` 10/10, `Ends Cross Fold` 6/6, `Ends Fold` 6/6, `Ends Trade` 5/6, `Centers Arm Turn
+    // 3/4` 1/1, `Heads Forward and Back` 1/1) and they are choreography: the authored tam serves where it admits the
+    // board - `Couples Trade`'s 7 divergences on the tool's sample are closed this way.
+    //
+    // The coded selection path stays as the extension for every board no eligible tam covers (`Heads Step Forward`,
+    // `Girls U-Turn Back`, the demo-only nine).
+    if (sel.selection && this.library.sequencerVariants(name).length > 0 && this.authoredEnd(board, name) !== null) return null;
     // A MULTIPLE OF A CATALOGUE CALL: "Circulate 2" IS the same call applied twice.
     //
     // All8's own key (abbrlist.htm, read in round 19) defines the notation exactly that way -
@@ -1444,24 +1460,39 @@ export class Sequencer {
      * history; the RULE it justifies is not, because the derived `Run`/`Trade`/`Sweep a Quarter` are
      * still coded calls the catalogue's own list does not carry.
      *
-     * Each result comes from the SAME application that admitted it: the applicator for a catalogue
-     * call, the coded rule for a coded one. Not the sequencer's coded-first dispatch — 61 edges
-     * (`Boys Trade`, `Girls Run`, `Centers Run` ...) are calls that exist in BOTH vocabularies, and
-     * the coded selection path lands them somewhere `knownFormation` cannot name where the
-     * catalogue's authored tam lands in a state. That divergence is real and worth its own
-     * investigation, but a table whose edge ends are unknown is not the place to discover it.
+     * THE CODE USED TO READ: "each result comes from the SAME application that admitted it ... Not the
+     * sequencer's coded-first dispatch - 61 edges (`Boys Trade`, `Girls Run`, `Centers Run` ...) are calls
+     * that exist in BOTH vocabularies, and the coded selection path lands them somewhere `knownFormation`
+     * cannot name where the catalogue's authored tam lands in a state." THAT DIVERGENCE IS ADJUDICATED
+     * (`tryCodedMove` + `engine/test/tools/coded-catalogue-divergence.mjs`): a selection-scoped name is
+     * served by its authored tam where the catalogue has an ELIGIBLE authoring for it, and keeps the coded
+     * rule where the only authorings are `sequencer="no"` demos (the Run/Trade/Fold families - a demo
+     * matched by geometry can move the wrong group). The table now applies EVERY call through this class's
+     * own `applyToBoard`, i.e. the application the app PLAYS, so the edge the table shows and the edge the
+     * sequencer performs are one answer. (Whole-board coded names whose authored tam disagrees with the rule
+     * stay with the rule - `apply-source.ts` - and the table records that rule end too, not the tam's.)
      */
     const enumerable = (board: Board): { call: string; res: ApplyResult }[] => {
-      const out: { call: string; res: ApplyResult }[] = this.legalCalls(board).map((call) => ({ call, res: this.applicator.applyToBoard(board, call) }));
-      const have = new Set(out.map((x) => x.call));
-      for (const n of CODED_MOVE_NAMES) {
-        if (have.has(n)) continue;
-        const r = applyCodedMove(board, n);
+      // THE VOCABULARY IS THE CATALOGUE'S LEGAL LIST PLUS THE CODED NAMES; THE APPLICATION AND THE ADMISSION ARE
+      // BOTH THE PLAY PATH. `legalCalls` (the applicator's catalogue list) can ADMIT a name the sequencer then
+      // refuses: a demo-only scoped name whose coded rule does not apply to the board (`Boys Trade` on a Quarter Tag -
+      // the demo tam matched geometrically, the coded selection path refused) was `legalCalls`-true and
+      // `applyToBoard`-false. Keeping such a name produced an edge with `endFormation: null` that no re-application
+      // could reproduce (MEASURED: 24 of them across the named states, `reading-census.mjs` caught them). A call the
+      // sequencer refuses is NOT an edge: the same rule `legalNext` follows ("every listed call applies
+      // interactively"). The coded names not in the list are still tried through the play path, so the coded-only
+      // calls stay in the vocabulary.
+      const candidates = this.legalCalls(board);
+      const have = new Set(candidates);
+      for (const n of CODED_MOVE_NAMES) if (!have.has(n)) candidates.push(n);
+      const out: { call: string; res: ApplyResult }[] = [];
+      for (const call of candidates) {
+        const res = this.applyToBoard(board, call);
         // A CODED MOVE HAS NO `parallel`, AND THAT IS THE ANSWER RATHER THAN A GAP. `coded-moves.ts` has
         // no partition path at all - a coded pivot or resolve (Face Left, Sweep a Quarter, ...) is a transform
         // of the whole board, so its reading is `whole` by construction, which is what `readingOf` below
         // reports for a result with no `parallel`.
-        if (r?.legal) out.push({ call: n, res: r });
+        if (res.legal) out.push({ call, res });
       }
       return out;
     };

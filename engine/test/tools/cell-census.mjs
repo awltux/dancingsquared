@@ -264,15 +264,18 @@ console.log('\n== 5. would ARRANGEMENT-keyed nodes help? (REFUTED - see the comm
     `${[...dist].sort((a, b) => a[0] - b[0]).map(([n, geos]) => `${n} pattern(s): ${geos}`).join(', ')}`);
   // AND THE PRICE. Every targeted edge whose END pattern no declared shape realises becomes a transient under a
   // cell key, so this is the count of edges the change would COST rather than gain.
+  //
+  // THE RE-APPLICATION IS THE TABLE'S OWN ROUTE: since the coded-vs-catalogue adjudication the table applies every
+  // call through `Sequencer.applyToBoard` (see `test/tools/coded-catalogue-divergence.mjs`), so this sweep applies a
+  // bare name too - a `{ call }` step would skip `tryCodedMove` and measure the old applicator-only route.
   let targeted = 0, declaredPattern = 0, newPattern = 0;
   for (const state of namedStates) {
     const board = seq.stateBoard(state);
     if (!board) continue;
-    const legal = new Set(seq.legalCalls(board));
     for (const e of asset.table.edges?.[state] ?? []) {
       if (e.endFormation === null) continue;
       targeted++;
-      const res = legal.has(e.call) ? seq.applyToBoard(board, { call: e.call }) : seq.applyToBoard(board, e.call);
+      const res = seq.applyToBoard(board, e.call);
       if (!res.legal) continue;
       const cell = scoped.cellOf(res.board);
       if (cell.geometryId === null) continue;

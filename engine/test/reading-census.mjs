@@ -273,44 +273,32 @@ console.log('\n== against the stored asset: REPORTED, not asserted (the stalenes
 
   // ---------------------------------------------------------------- THE READING CROSS-CHECK
   //
-  // THE STORED EDGE NOW SAYS WHAT THE APPLICATION DID, and this harness recomputes it. The join has to be
-  // on THE APPLICATION THE TABLE SAYS IT PERFORMED, and getting that wrong is instructive enough to record.
+  // THE STORED EDGE SAYS WHAT THE APPLICATION DID, and this harness recomputes it. The join has to be on THE
+  // APPLICATION THE TABLE SAYS IT PERFORMED - and since the coded-vs-catalogue adjudication there is ONE route for
+  // every call: the table's `enumerable()` applies each call through `Sequencer.applyToBoard`, the application the app
+  // performs (an eligible authored tam where it admits the board, the coded rule where the only authorings are
+  // `sequencer="no"` demos, and the coded rule where a whole-board tam and the rule disagree -
+  // `engine/test/tools/coded-catalogue-divergence.mjs`). So this cross-check applies a BARE NAME for every edge: a
+  // `{ call }` step would skip `tryCodedMove` and measure the applicator-only route the table used to take.
   //
-  // `buildFsmTable` uses the APPLICATOR for any call `legalCalls` admits, and the CODED rule only for a
-  // name the catalogue does not have - deliberately, and its own comment says why. But `Sequencer.applyToBoard`
-  // is CODED-FIRST, and SEVERAL coded moves are ALSO catalogue titles - the line below names the ones
-  // shipped today. So a sweep that
-  // applies every title through `applyToBoard` is measuring the CODED `Swing Thru` where the FSM recorded the
-  // CATALOGUE one. MEASURED before this was noticed: 38 readings disagreed, EVERY ONE of them "table says
-  // partial, sweep says whole" on `Stars RH` / `Stars LH`, and the cause is that the coded `Swing Thru`
-  // reports no `parallel` structure while the catalogue authoring applies a 4-dancer variant to a quarter of
-  // the board. Both readings are real; they are readings of DIFFERENT applications.
-  //
-  // So this file's own reading census above (whole 1032 / full-tiling 504 / partial 349) is the CODED-FIRST
-  // census, and the FSM's is the applicator's. That is worth knowing on its own, and it is why the
-  // comparison below dispatches the way the table did.
+  // MEASURED when the table moved to the play path: 143 build edges' readings disagreed (the table had the
+  // applicator's, this sweep the play path's) - every one an edge whose two applications differ. The divergence is
+  // adjudicated; the table and this sweep are the same route now.
   {
     let compared = 0;
     let excluded = 0;
     let readingDiff = 0;
     const examples = [];
-    const codedNames = new Set(CODED_MOVE_NAMES);
-    let codedOnly = 0;
     for (const state of namedStates) {
       const board = seq.stateBoard(state);
       if (!board) continue;
-      const legal = new Set(seq.legalCalls(board));
       for (const e of assetEdges(state)) {
         if (e.source !== 'build') { excluded++; continue; }
-        // THE SAME APPLICATION THE TABLE PERFORMED: the applicator route for a call `legalCalls` admits
-        // (`{call}` skips `tryCodedMove`), the coded route otherwise. `applyToBoard` with a bare string is
-        // coded-first, which is exactly right for the second case.
         let res;
         try {
-          res = legal.has(e.call) ? seq.applyToBoard(board, { call: e.call }) : seq.applyToBoard(board, e.call);
+          res = seq.applyToBoard(board, e.call);
         } catch { excluded++; continue; }
         if (!res.legal) { excluded++; continue; }
-        if (!legal.has(e.call)) codedOnly++;
         compared++;
         const variantSize = res.parallel ? res.parallel.variant.dancers.length : 8;
         const cover = res.parallel ? res.parallel.groups.length * variantSize : 8;
@@ -322,7 +310,7 @@ console.log('\n== against the stored asset: REPORTED, not asserted (the stalenes
       }
     }
     console.log(`\n  the READING cross-check, re-applying each edge the way the table did:`);
-    console.log(`    compared ${compared} build edges (${codedOnly} of them through the coded route), excluded ${excluded}`);
+    console.log(`    compared ${compared} build edges, excluded ${excluded}`);
     for (const x of examples) console.log(`      MISMATCH ${x}`);
     check(readingDiff === 0,
       readingDiff === 0
@@ -347,9 +335,10 @@ console.log('\n== against the stored asset: REPORTED, not asserted (the stalenes
     console.log(`    stored readings on the named states: ${[...storedReadings].map(([k, v]) => `${k} ${v}`).join(', ')}`);
     check((storedReadings.get('partial') ?? 0) > 0 && (storedReadings.get('full-tiling') ?? 0) > 0,
       'the stored reading distinguishes all three cases, so the field is a measurement rather than a constant');
-    // THE DIVERGENCE ITSELF, reported because it is a live fact about the engine and the reason this join
-    // needed explaining: several coded moves are also catalogue titles, and the two authorings do not agree.
-    console.log(`    coded moves that are also catalogue titles: ${[...codedNames].filter((n) => titles.includes(n)).join(', ')}`);
+    // THE OVERLAP ITSELF, reported because it is a live fact about the engine: several coded moves are also catalogue
+    // titles. Since the adjudication, the table and this sweep both use the play path, so an overlap is no longer a
+    // disagreement about the reading - but which names overlap is still worth seeing.
+    console.log(`    coded moves that are also catalogue titles: ${[...CODED_MOVE_NAMES].filter((n) => titles.includes(n)).join(', ')}`);
   }
 }
 

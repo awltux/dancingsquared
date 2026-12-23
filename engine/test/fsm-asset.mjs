@@ -84,8 +84,17 @@ const check = (cond, msg) => {
 // SHRANK by two states: the Circle family's `… - Stop at Home` variants were renamed rather than added, and
 // eight `… and Roll` star authorings were commented out of `ms/star.xml`, which removes two start setups the
 // table used to hold. Regenerated in `agent/one-fsm-asset` ("built in 85106ms: 68 states, 3934 edges").
-const EXPECTED_STATES = 68;
-const EXPECTED_EDGES = 3934;
+//
+// 68 / 3934 -> 70 / 3930: THE CODED-VS-CATALOGUE ADJUDICATION + the corpus (21 h later, the corpus had gained two
+// start setups - `ms/circle.xml` was mid-edit by another writer - so the BEFORE-engine on this corpus already built
+// 70 states / 3896 edges). The table now applies every call through the SEQUENCER's own `applyToBoard` (the play
+// path) instead of `applicator.applyToBoard`, and enumerates only calls that application accepts: the eligible
+// authored tam ends for scoped names, the coded rule for the demo-only Run/Trade/Fold families, the rule's ends for
+// the whole-board rule-vs-tam disagreements - one authority for the edge the table shows and the edge the app plays.
+// MEASURED on this corpus: before-engine 70 / 3896, after-engine 70 / 3930 (+58 `Do Sa Do` edges the coded rule
+// refused where the authored tam applies, and -24 null-end edges `legalCalls` admitted but the play path refuses).
+const EXPECTED_STATES = 70;
+const EXPECTED_EDGES = 3930;
 const EXPECTED_CATALOG = 291;
 
 const msFiles = {};
@@ -223,7 +232,21 @@ const freshEdges = fresh.edges ?? {};
   //     `T-Bone DLDL` / `Square Thru 3` and `@embed#46` / `Dosado` all go full-tiling -> partial.
   // So this is a DATA change (a state set that renumbered), not a rule change, and the next re-pin should
   // expect the same shape whenever an `@embed#N` state is added or removed near the front of the list.
-  const PINNED = { whole: 1652, 'full-tiling': 1145, partial: 1137, state: 3594, 'out-of-scope': 12, novel: 328 };
+  //
+  // AND 1652/1145/1137/3594/12/328 -> 1772/1089/1069/3606/12/312 IS THE CODED-VS-CATALOGUE ADJUDICATION (plus the
+  // corpus's two new states): the table now applies every call through the play path (`Sequencer.applyToBoard`):
+  //   * reading: whole +120, full-tiling -56, partial -68. The coded selection rules report no `parallel` structure,
+  //     so an edge the table used to record as the authored tam's partial/full-tiling reading is 'whole' where the
+  //     coded rule serves the board (the demo-only Run/Trade/Fold families) and where the rule keeps a whole-board
+  //     disagreement;
+  //   * endKind: state +12, novel -16, out-of-scope unchanged at 12: the demo-only scoped calls' ends and the
+  //     whole-board disagreement ends move to what the sequencer plays, and edges `legalCalls` admitted but the play
+  //     path refuses are no longer edges at all (-24, e.g. `Boys Trade` on a Quarter Tag);
+  //   * the two sums still balance: `1772 + 1089 + 1069 = 3930`, `3606 + 12 + 312 = 3930`.
+  // Where the movement comes from is measured by `engine/test/tools/coded-catalogue-divergence.mjs`: eligible scoped
+  // names agree with the catalogue (195 of 195 on its sample), demo-only scoped names differ from the demo
+  // application (55 of 354), whole-board rule-vs-tam disagreements stay open (55 of 210).
+  const PINNED = { whole: 1772, 'full-tiling': 1089, partial: 1069, state: 3606, 'out-of-scope': 12, novel: 312 };
   let moved = 0;
   for (const [k, want] of Object.entries(PINNED)) {
     const got = reading[k] ?? kind[k];
